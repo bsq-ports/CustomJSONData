@@ -56,8 +56,8 @@ inline ListW<Ty, System::Collections::Generic::List_1<Ty>*> SpanToSystemList(std
   return {inner};
 }
 
-template <typename Ty>
-inline auto SpanToSystemList(std::vector<Ty> const& list) {
+template <typename Ty, typename Allocator>
+inline auto SpanToSystemList(std::vector<Ty, Allocator> const& list) {
   return SpanToSystemList<Ty>(std::span<Ty const>(list));
 }
 } // namespace CustomJSONData
