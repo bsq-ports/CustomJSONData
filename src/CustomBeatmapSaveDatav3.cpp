@@ -6,6 +6,7 @@
 
 #include "JsonUtils.h"
 #include "VList.h"
+#include "beatsaber-hook/shared/utils/gc-alloc.hpp"
 
 #include "GlobalNamespace/BeatmapEventTypeExtensions.hpp"
 #include "GlobalNamespace/IndexFilter.hpp"
@@ -322,7 +323,7 @@ auto DeserializeLightColorEventBoxGroup(rapidjson::Value const& val) {
   float beat = NEJSON::ReadOptionalFloat(val, Constants::beat).value_or(0);
   int groupId = NEJSON::ReadOptionalInt(val, Constants::groupId).value_or(0);
 
-  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightColorEventBox*>(
+  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightColorEventBox*, gc_allocator>(
       val, Constants::eventBoxes, [](rapidjson::Value const& arrIt) {
         /* nullable */
         BeatmapSaveDataVersion3::IndexFilter* indexFilter =
@@ -344,7 +345,7 @@ auto DeserializeLightColorEventBoxGroup(rapidjson::Value const& val) {
 
         BeatmapSaveDataCommon::EaseType brightnessDistributionEaseType = NEJSON::ReadOptionalInt(arrIt, "i").value_or(0);
 
-        auto lightColorBaseDataListVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightColorBaseData*>(
+        auto lightColorBaseDataListVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightColorBaseData*, gc_allocator>(
             arrIt, "e", [](rapidjson::Value const& arrIt) {
               float lightBeat = NEJSON::ReadOptionalFloat(arrIt, Constants::beat).value_or(0);
               BeatmapSaveDataVersion3::TransitionType transitionType = NEJSON::ReadOptionalInt(arrIt, "i").value_or(0);
@@ -376,7 +377,7 @@ auto DeserializeLightRotationEventBoxGroup(rapidjson::Value const& val) {
   float beat = NEJSON::ReadOptionalFloat(val, Constants::beat).value_or(0);
   int groupId = NEJSON::ReadOptionalInt(val, Constants::groupId).value_or(0);
 
-  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightRotationEventBox*>(
+  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightRotationEventBox*, gc_allocator>(
       val, Constants::eventBoxes, [](rapidjson::Value const& arrIt) {
         /* nullable */
         BeatmapSaveDataVersion3::IndexFilter* indexFilter =
@@ -397,7 +398,7 @@ auto DeserializeLightRotationEventBoxGroup(rapidjson::Value const& val) {
         bool flipRotation = NEJSON::ReadOptionalBool(arrIt, "r").value_or(false);
         EaseType rotationDistributionEaseType = NEJSON::ReadOptionalInt(arrIt, "i").value_or(0);
 
-        auto lightTranslationBaseDataListVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightRotationBaseData*>(
+        auto lightTranslationBaseDataListVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightRotationBaseData*, gc_allocator>(
             arrIt, "l", [](rapidjson::Value const& arrIt) {
               float lightBeat = NEJSON::ReadOptionalFloat(arrIt, Constants::beat).value_or(0);
               bool usePreviousEventRotationValue = NEJSON::ReadOptionalBool(arrIt, "p").value_or(false);
@@ -429,7 +430,7 @@ auto DeserializeLightTranslationEventBoxGroup(rapidjson::Value const& val) {
   float beat = NEJSON::ReadOptionalFloat(val, Constants::beat).value_or(0);
   int groupId = NEJSON::ReadOptionalInt(val, Constants::groupId).value_or(0);
 
-  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightTranslationEventBox*>(
+  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightTranslationEventBox*, gc_allocator>(
       val, Constants::eventBoxes, [](rapidjson::Value const& arrIt) {
         /* nullable */
         BeatmapSaveDataVersion3::IndexFilter* indexFilter =
@@ -458,7 +459,7 @@ auto DeserializeLightTranslationEventBoxGroup(rapidjson::Value const& val) {
 
         EaseType gapDistributionEaseType = NEJSON::ReadOptionalInt(arrIt, "i").value_or(0);
 
-        auto lightTranslationBaseDataListVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightTranslationBaseData*>(
+        auto lightTranslationBaseDataListVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightTranslationBaseData*, gc_allocator>(
             arrIt, "l", [](rapidjson::Value const& arrIt) {
               float lightBeat = NEJSON::ReadOptionalFloat(arrIt, Constants::beat).value_or(0);
               bool usePreviousEventTransitionValue = NEJSON::ReadOptionalBool(arrIt, "p").value_or(false);
@@ -496,7 +497,7 @@ BeatmapSaveDataVersion3::FxEventsCollection* DeserializeFxEventCollection(rapidj
   ListW<BeatmapSaveDataVersion3::FloatFxEventBaseData*> floatEventsList = result->_fl;
 
   auto intEventsListVec =
-      NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::IntFxEventBaseData*>(val, "_il", [](rapidjson::Value const& arrIt) {
+      NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::IntFxEventBaseData*, gc_allocator>(val, "_il", [](rapidjson::Value const& arrIt) {
         float beat = NEJSON::ReadOptionalFloat(arrIt, Constants::beat).value_or(0);
         bool usePreviousEventValue = NEJSON::ReadOptionalBool(arrIt, "p").value_or(false);
         int value = NEJSON::ReadOptionalInt(arrIt, "v").value_or(0);
@@ -507,7 +508,7 @@ BeatmapSaveDataVersion3::FxEventsCollection* DeserializeFxEventCollection(rapidj
         return fx;
       });
   auto floatEventsListVec =
-      NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::FloatFxEventBaseData*>(val, "_fl", [](rapidjson::Value const& arrIt) {
+      NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::FloatFxEventBaseData*, gc_allocator>(val, "_fl", [](rapidjson::Value const& arrIt) {
         float beat = NEJSON::ReadOptionalFloat(arrIt, Constants::beat).value_or(0);
         bool usePreviousEventValue = NEJSON::ReadOptionalBool(arrIt, "p").value_or(false);
         float value = NEJSON::ReadOptionalFloat(arrIt, "v").value_or(0);
@@ -529,7 +530,7 @@ BeatmapSaveDataVersion3::FxEventBoxGroup* DeserializeFxEventBoxGroupArray(rapidj
   int groupId = NEJSON::ReadOptionalInt(val, Constants::groupId).value_or(0);
   BeatmapSaveDataVersion3::FxEventType type = NEJSON::ReadOptionalInt(val, "t").value_or(0);
 
-  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::FxEventBox*>(
+  auto eventBoxesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::FxEventBox*, gc_allocator>(
       val, Constants::eventBoxes, [](rapidjson::Value const& arrIt) {
         /* nullable */
         BeatmapSaveDataVersion3::IndexFilter* indexFilter =
@@ -598,49 +599,49 @@ CustomJSONData::v3::CustomBeatmapSaveData::Deserialize(std::shared_ptr<rapidjson
 
   auto const& doc = *sharedDoc;
 
-  auto bpmEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BpmChangeEventData*>(
+  auto bpmEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BpmChangeEventData*, gc_allocator>(
       doc, "bpmEvents", [](rapidjson::Value const& arr) { return DeserializeBpmChangeEventData(arr); });
 
-  auto rotationEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::RotationEventData*>(
+  auto rotationEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::RotationEventData*, gc_allocator>(
       doc, "rotationEvents", [](rapidjson::Value const& arr) { return DeserializeRotation(arr); });
 
-  auto colorNotesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::ColorNoteData*>(
+  auto colorNotesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::ColorNoteData*, gc_allocator>(
       doc, "colorNotes", [](rapidjson::Value const& arr) { return DeserializeColorNote(arr); });
 
-  auto bombNotesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BombNoteData*>(
+  auto bombNotesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BombNoteData*, gc_allocator>(
       doc, "bombNotes", [](rapidjson::Value const& arr) { return DeserializeBombNote(arr); });
 
-  auto obstaclesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::ObstacleData*>(
+  auto obstaclesVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::ObstacleData*, gc_allocator>(
       doc, "obstacles", [](rapidjson::Value const& arr) { return DeserializeObstacle(arr); });
 
-  auto slidersVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::SliderData*>(
+  auto slidersVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::SliderData*, gc_allocator>(
       doc, "sliders", [](rapidjson::Value const& arr) { return DeserializeSlider(arr); });
 
-  auto burstSlidersVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BurstSliderData*>(
+  auto burstSlidersVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BurstSliderData*, gc_allocator>(
       doc, "burstSliders", [](rapidjson::Value const& arr) { return DeserializeBurstSlider(arr); });
 
-  auto waypointsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::WaypointData*>(
+  auto waypointsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::WaypointData*, gc_allocator>(
       doc, "waypoints", [](rapidjson::Value const& arr) { return DeserializeWaypoint(arr); });
 
-  auto basicBeatmapEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BasicEventData*>(
+  auto basicBeatmapEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::BasicEventData*, gc_allocator>(
       doc, "basicBeatmapEvents", [](rapidjson::Value const& arr) { return DeserializeBasicEvent(arr); });
 
-  auto colorBoostBeatmapEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::ColorBoostEventData*>(
+  auto colorBoostBeatmapEventsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::ColorBoostEventData*, gc_allocator>(
       doc, "colorBoostBeatmapEvents", [](rapidjson::Value const& arr) { return DeserializeColorBoostEventData(arr); });
 
-  auto lightColorEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightColorEventBoxGroup*>(
+  auto lightColorEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightColorEventBoxGroup*, gc_allocator>(
       doc, "lightColorEventBoxGroups",
       [](rapidjson::Value const& arr) { return DeserializeLightColorEventBoxGroup(arr); });
 
-  auto lightRotationEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightRotationEventBoxGroup*>(
+  auto lightRotationEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightRotationEventBoxGroup*, gc_allocator>(
       doc, "lightRotationEventBoxGroups",
       [](rapidjson::Value const& arr) { return DeserializeLightRotationEventBoxGroup(arr); });
 
-  auto lightTranslationEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightTranslationEventBoxGroup*>(
+  auto lightTranslationEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::LightTranslationEventBoxGroup*, gc_allocator>(
       doc, "lightTranslationEventBoxGroups",
       [](rapidjson::Value const& arr) { return DeserializeLightTranslationEventBoxGroup(arr); });
 
-  auto vfxEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::FxEventBoxGroup*>(
+  auto vfxEventBoxGroupsVec = NEJSON::ReadArrayOrEmpty<BeatmapSaveDataVersion3::FxEventBoxGroup*, gc_allocator>(
       doc, "vfxEventBoxGroups", [](rapidjson::Value const& arr) { return DeserializeFxEventBoxGroupArray(arr); });
 
   auto *fxEventsCollection = DeserializeFxEventCollection(doc);

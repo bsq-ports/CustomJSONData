@@ -1,7 +1,10 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <optional>
+#include <utility>
+#include <vector>
 
 #include "sombrero/shared/FastVector3.hpp"
 #include "sombrero/shared/FastVector2.hpp"
@@ -181,9 +184,9 @@ static std::optional<std::reference_wrapper<rapidjson::Value const>> ReadOptiona
   return std::nullopt;
 }
 
-template <typename T, typename F>
-static std::optional<std::vector<T>> ReadOptionalArray(rapidjson::Value const& object, std::string_view const key,
-                                                       F&& func) {
+template <typename T, template <typename> class Alloc = std::allocator, typename F>
+static std::optional<std::vector<T, Alloc<T>>> ReadOptionalArray(
+    rapidjson::Value const& object, std::string_view const key, F&& func) {
   auto itr = object.FindMember(key.data());
   if (itr == object.MemberEnd()) {
     return std::nullopt;
@@ -191,7 +194,7 @@ static std::optional<std::vector<T>> ReadOptionalArray(rapidjson::Value const& o
 
   auto jsonArray = itr->value.GetArray();
 
-  std::vector<T> vec;
+  std::vector<T, Alloc<T>> vec;
   vec.reserve(jsonArray.Size());
 
   for (auto const& v : jsonArray) {
@@ -201,15 +204,16 @@ static std::optional<std::vector<T>> ReadOptionalArray(rapidjson::Value const& o
   return vec;
 }
 
-template <typename T, typename F>
-static inline std::vector<T> ReadArrayOrEmpty(rapidjson::Value const& object, std::string_view const key, F&& func) {
-  auto opt = ReadOptionalArray<T, F>(object, key, std::forward<F>(func));
+template <typename T, template <typename> class Alloc = std::allocator, typename F>
+static inline std::vector<T, Alloc<T>> ReadArrayOrEmpty(
+    rapidjson::Value const& object, std::string_view const key, F&& func) {
+  auto opt = ReadOptionalArray<T, Alloc>(object, key, std::forward<F>(func));
 
   if (!opt) {
     return {};
   }
 
-  return *opt;
+  return std::move(*opt);
 }
 
 template <typename T>
