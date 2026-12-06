@@ -32,6 +32,7 @@
 
 #include "UnityEngine/JsonUtility.hpp"
 
+#include "beatsaber-hook/shared/utils/gc-alloc.hpp"
 #include "beatsaber-hook/shared/utils/typedefs-list.hpp"
 #include "beatsaber-hook/shared/utils/hooking.hpp"
 #include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
@@ -47,8 +48,9 @@
 #include "CustomJSONDataHooks.h"
 #include "CJDLogger.h"
 #include "VList.h"
-#include "JsonUtils.h"
 #include "paper2_scotland2/shared/Profiler.hpp"
+
+#include <vector>
 
 using namespace System;
 using namespace System::Collections::Generic;
@@ -195,10 +197,11 @@ MAKE_PAPER_HOOK_MATCH(BeatmapSaveData_ConvertBeatmapSaveDataPreV2_5_0Inline,
                       void, BeatmapSaveDataVersion2_6_0AndEarlier::BeatmapSaveData* self) {
   CJDLogger::Logger.info("Using CJD 2.5.0 fixup");
 
-  NEJSON::ParsedArray<BeatmapSaveDataVersion2_6_0AndEarlier::EventData*> events;
+  using BeatmapSaveDataVersion2_6_0AndEarlier::EventData;
+  std::vector<EventData*, gc_allocator<EventData*>> events;
   events.reserve(self->events->_size);
 
-  for (auto const& originalEventData : VList<BeatmapSaveDataVersion2_6_0AndEarlier::EventData*>(self->events)) {
+  for (auto const& originalEventData : VList<EventData*>(self->events)) {
     auto newEventData = v2::CustomBeatmapSaveData_EventData::New_ctor(
         originalEventData->time, originalEventData->type, originalEventData->value, originalEventData->floatValue);
 
@@ -218,8 +221,7 @@ MAKE_PAPER_HOOK_MATCH(BeatmapSaveData_ConvertBeatmapSaveDataPreV2_5_0Inline,
 
     events.emplace_back(newEventData);
   }
-  auto list = ListW<BeatmapSaveDataVersion2_6_0AndEarlier::EventData*>::New(
-      std::span<BeatmapSaveDataVersion2_6_0AndEarlier::EventData* const>(events));
+  auto list = ListW<EventData*>::New(std::span<EventData* const>(events));
 
   self->_events = list;
 }

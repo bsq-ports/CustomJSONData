@@ -3,7 +3,6 @@
 #include <functional>
 #include <memory>
 #include <optional>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -17,7 +16,6 @@
 #endif
 
 #include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
-#include "beatsaber-hook/shared/utils/gc-alloc.hpp"
 #include "CJDLogger.h"
 
 namespace NEJSON {
@@ -186,13 +184,9 @@ static std::optional<std::reference_wrapper<rapidjson::Value const>> ReadOptiona
   return std::nullopt;
 }
 
-// The parser's pointer arrays hold managed objects while later allocations can trigger GC.
-template <typename T>
-using ParsedArray = std::vector<T, std::conditional_t<std::is_pointer_v<T>, gc_allocator<T>, std::allocator<T>>>;
-
-template <typename T, typename F>
-static std::optional<ParsedArray<T>> ReadOptionalArray(rapidjson::Value const& object, std::string_view const key,
-                                                       F&& func) {
+template <typename T, template <typename> class Alloc = std::allocator, typename F>
+static std::optional<std::vector<T, Alloc<T>>> ReadOptionalArray(
+    rapidjson::Value const& object, std::string_view const key, F&& func) {
   auto itr = object.FindMember(key.data());
   if (itr == object.MemberEnd()) {
     return std::nullopt;
@@ -200,7 +194,7 @@ static std::optional<ParsedArray<T>> ReadOptionalArray(rapidjson::Value const& o
 
   auto jsonArray = itr->value.GetArray();
 
-  ParsedArray<T> vec;
+  std::vector<T, Alloc<T>> vec;
   vec.reserve(jsonArray.Size());
 
   for (auto const& v : jsonArray) {
@@ -210,9 +204,10 @@ static std::optional<ParsedArray<T>> ReadOptionalArray(rapidjson::Value const& o
   return vec;
 }
 
-template <typename T, typename F>
-static inline ParsedArray<T> ReadArrayOrEmpty(rapidjson::Value const& object, std::string_view const key, F&& func) {
-  auto opt = ReadOptionalArray<T, F>(object, key, std::forward<F>(func));
+template <typename T, template <typename> class Alloc = std::allocator, typename F>
+static inline std::vector<T, Alloc<T>> ReadArrayOrEmpty(
+    rapidjson::Value const& object, std::string_view const key, F&& func) {
+  auto opt = ReadOptionalArray<T, Alloc>(object, key, std::forward<F>(func));
 
   if (!opt) {
     return {};
